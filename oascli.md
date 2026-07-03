@@ -1,12 +1,12 @@
 # oascli
 
-oascli is a CLI tool for OpenAPI schema based Service, acting as a universal client to manage web services complying with OpenAPI specification. Besides being used standalone, it can run as MCP in both stdio and http modes to support AI agents working with web services.
+oascli is a CLI tool and universal client for OpenAPI-compliant web services. It can operate standalone or as a customizable MCP server — in either stdio or HTTP mode — enabling AI agents to interact with any service backed by an OpenAPI specification.
 
 <!-- more -->
 
 ### Get Started
 
-Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.4](https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.4)
+Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.5](https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.5)
 
 Note: if your box is Mac OS, you may meet with oascli not being trusted when opening it. Go to 'System Settings | Privacy & Security', scroll down and trust it from the 'Security' section, then re-open oascli.
 
@@ -37,11 +37,10 @@ Arguments:
 ```
 schema add schema1 /path-to/local-openapi-schema.json
 
-schema parse schema1
-schema func ls schema1
+schema func parse schema1
 ```
 
-2. add service and authentication
+2. add service and its authentication
 
 ```
 svc add svc1 <server-addr> schema1
@@ -57,13 +56,15 @@ svc func ls svc1
 svc func call svc1 <function>
 ```
 
-4. run as MCP server
+4. test and enable MCP mode
 
-```export to mcp
+```
 mcp load svc svc1
 
 mcp enable svc svc1
 ```
+
+5. configure MCP server
 
 ```stdio
 {
@@ -123,11 +124,11 @@ auth                         Manage authentications
     get                      Get authentication details. Arguments: <auth-id> [auth-id ...]
     ls                       List authentications. Arguments: [regex]
     rm                       Remove an authentication. Arguments: <auth-id> [auth-id ...]
-    test                     Test oauth/cookie authentication. Arguments: <auth-id> [auth-id ...]
+    test                     Test oauth/oidc/cookie authentication. Arguments: <auth-id> [auth-id ...]
 
 mcp                          MCP helper operations
-    load                     Load functions. Arguments: <schema/svc> [id ...]
-    unload                   Load functions. Arguments: <schema/svc> [id ...]
+    load                     Load functions into cache. Arguments: <schema/svc> [id ...]
+    unload                   Unload functions from cache. Arguments: <schema/svc> [id ...]
     ls                       List loaded functions. Arguments: <schema/svc> [id ...]
     get                      Get function details. Arguments: <function> [function ...]
     disable                  Disable or show disabled schemas/services for MCP modes. Arguments: <schema/svc> [id ...]
@@ -157,23 +158,31 @@ help                         Show help
 
 #### Authentication
 
-Different types of authentications are supported: basic, oauth, mtls, token and cookie. Authentication is mainly required for service access; schema may also require authentication if it's hosted remotely.
+Following authentications are supported: <b>basic</b>, <b>oauth</b>, <b>mtls</b>, <b>token</b>, <b>cookie</b> and <b>oidc</b>.
+
+Authentication is mainly required for service access; schema may also require authentication if it's hosted remotely.
 
 ```
 auth add <auth1> basic <username> <password>
 
 auth add <auth1> oauth <cert-url> <client-id> <client-secret>
+auth add <auth1> oauth <cert-url> <client-id> '' <redirect-url> [scopes]
 
 auth add <auth1> mtls <key-pem> <cert-pem> [trust-pem]
 
 auth add <auth1> token <key> <token> <header/query>
 
 auth add <auth1> cookie <url> [headers]
+
+auth add <auth1> oidc <issuer-url> <client-id> <client-secret>
+auth add <auth1> oidc <issuer-url> <client-id> '' <redirect-url> [scopes]
 ```
 
 #### Schema
 
 A schema refers to an OpenAPI schema definition, either from a remote URL or a local file.
+
+> A schema can have its own prefix to identify its functions in case different services or schemas provide same functions.
 
 ```
 schema add <schema-id> <url/file> [method] [auth]
@@ -186,22 +195,25 @@ schema add schema-2 https://host...
 
 // schema from a remote URL requiring auth
 schema add schema-3 https://host... post
-schema auth add oauth <cert-url> <client-id> <client-secret>
+schema auth add schema-3 oauth <cert-url> <client-id> <client-secret>
+
+// change prefix
+schema prefix schema-1 <prefix>
 ```
 
 #### Service
 
 A web service provides functionalities by following an OpenAPI schema. Each endpoint or method is defined as a function.
 
-> A service can have its own prefix to identify its functions in case different services provide same functions.
+> Similar to schema, a service can also have its own prefix to identify its functions in case different services or schemas provide same functions.
 
 ```
-svc add <svc-id> <address> <schema-id> [prefix]
+svc prefix <svc-id> <prefix>
 ```
 
 #### Function
 
-A function is implicitly an endpoint (method), from either a schema or service.
+A function is implicitly an endpoint (method), from either a schema or service. When running in MCP modes, each function is exposed as an MCP tool.
 
 ```
 // list functions of a service
@@ -215,6 +227,44 @@ svc func sample <schema-id> function-name
 
 // invoke remote method
 svc func call <schema-id> function-name 'json-payload'
+```
+
+#### MCP
+
+'mcp' module is to help test and configure schemas and services exposed as MCP tools.
+
+```
+// load functions into cache. Conflicts are returned if any
+mcp load schema schema-1
+mcp load svc svc-1
+
+// unload from cache
+mcp unload svc svc-1
+
+// enable schema or service as MCP tools
+mcp enable svc svc-1
+
+// disable as MCP tools
+mcp disable svc svc-1
+```
+
+#### Constants vs Parameters
+
+Some services require definitive request headers and query parameters for its endpoints. 'svc const' is introduced to solve these scenarios.
+
+'svc param' is used to control the commonly used parameters, which can be introspected by 'svc func get'.
+
+```
+>> help svc const
+svc const                    Manage service constants
+    get                      Get service constants. Arguments: <svc-id> [svc-id ...]
+    set                      Set a constant. Arguments: <svc-id> <key> <value> <header/query>
+    unset                    Unset a constant. Arguments: <svc-id> <key> <header/query>
+>> help svc param
+svc param                    Manage common parameters
+    get                      Get service parameters. Arguments: <svc-id> [svc-id ...]
+    set                      Set a parameter. Arguments: <svc-id> <key> <value>
+    unset                    Unset a parameter. Arguments: <svc-id> <key> [key ...]
 ```
 
 #### Regular Expression
