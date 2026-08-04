@@ -6,7 +6,7 @@ oascli is a CLI tool and universal client for OpenAPI-compliant web services. It
 
 ### Get Started
 
-Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.6](https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.6)
+Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.7](https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.7)
 
 Note: if your box is Mac OS, you may meet with oascli not being trusted when opening it. Go to 'System Settings | Privacy & Security', scroll down and trust it from the 'Security' section, then re-open oascli.
 
@@ -163,9 +163,10 @@ Authentication is usually required when invoking a service's functions.
 // basic
 auth add <auth1> basic <username> <password>
 
-// oauth
-auth add <auth1> oauth <cert-url> <client-id> <client-secret>
-auth add <auth1> oauth <cert-url> <client-id> '' <redirect-url> [scopes]
+// oauth# client-credentials
+auth add <auth1> oauth <cert-url> <client-id> <client-secret> '' '' [token-type]
+// oauth# credirect-url
+auth add <auth1> oauth <cert-url> <client-id> '' <redirect-url> [scopes] [token-type]
 
 // mtls
 auth add <auth1> mtls <key-pem> <cert-pem> [trust-pem]
@@ -176,9 +177,12 @@ auth add <auth1> token <key> <token> <header/query>
 // cookie
 auth add <auth1> cookie <url> [headers] [manual/wait-sec]
 
-// oidc
-auth add <auth1> oidc <issuer-url> <client-id> <client-secret>
-auth add <auth1> oidc <issuer-url> <client-id> '' <redirect-url> [scopes]
+// oidc# client-credentials
+auth add <auth1> oidc <issuer-url> <client-id> <client-secret> '' '' [token-type]
+// oidc# redirect-url
+auth add <auth1> oidc <issuer-url> <client-id> '' <redirect-url> [scopes] [token-type]
+// oidc# device code
+auth add <auth1> oidc <issuer-url> <client-id> '' '' [scopes] [token-type]
 ```
 
 #### Schema
@@ -278,7 +282,11 @@ If there are many service instances with same schema, it's not pratical to defin
 
 If different schemas provide same endpoints, there would be confliction, only the first endpoint is exposed as MCP tool. To solve this issue, use "schema prefix" to specify a proper prefix to identify the schema's endpoints.
 
-#### Regular Expression
+#### Hot-start MCP HTTP mode
+
+Instead of restarting HTTP mode when configuration is changed, use CTRL-C in HTTP terminal to pick up latest configurations without stops. Double continous CTRL-C will exit the program.
+
+### Regular Expression
 
 Some commands support regular expressions. Following are some examples:
 
