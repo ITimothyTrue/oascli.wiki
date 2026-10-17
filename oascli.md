@@ -6,7 +6,7 @@ oascli is a CLI tool and universal client for OpenAPI-compliant web services. It
 
 ### Get Started
 
-Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.8](https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.8)
+Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.9](https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.9)
 
 Note: if your box is Mac OS, you may meet with oascli not being trusted when opening it. Go to 'System Settings | Privacy & Security', scroll down and trust it from the 'Security' section, then re-open oascli.
 
@@ -139,6 +139,7 @@ ls                           List file, directory or regex matched items. Argume
 mkdir                        Make a directory on local machine. Arguments: <dir>
 pwd                          Show the current directory on local machine
 rm                           Remove a file, directory or regex matched items. Arguments: <dir/file/regex>
+source                       Execute commands from a file. Arguments: <file>
 
 quit                         Exit this program. Same as bye, exit
 help                         Show help
@@ -285,10 +286,6 @@ If different schemas provide same endpoints, there would be confliction, only th
 #### Hot-start MCP HTTP mode
 
 Instead of restarting HTTP mode when configuration is changed, use CTRL-C in HTTP terminal to pick up latest configurations without stops. Double continous CTRL-C will exit the program.
-
-#### Parameter key containing dot
-
-Dot is used to divide a parameter key to compose nested objects. If a parameter key has a dot in itself, use the slack (\\) character to escape it.
 
 ### Regular Expression
 
