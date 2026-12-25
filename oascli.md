@@ -6,7 +6,7 @@ oascli is a CLI tool and universal client for OpenAPI-compliant web services. It
 
 ### Get Started
 
-Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.9](https://github.com/ITimothyTrue/oascli/releases/tag/v1.0.9)
+Download latest oascli from [https://github.com/ITimothyTrue/oascli/releases/tag/v1.1.0](https://github.com/ITimothyTrue/oascli/releases/tag/v1.1.0)
 
 Note: if your box is Mac OS, you may meet with oascli not being trusted when opening it. Go to 'System Settings | Privacy & Security', scroll down and trust it from the 'Security' section, then re-open oascli.
 
@@ -164,11 +164,6 @@ Authentication is usually required when invoking a service's functions.
 // basic
 auth add <auth1> basic <username> <password>
 
-// oauth# client-credentials
-auth add <auth1> oauth <cert-url> <client-id> <client-secret> '' '' [token-type]
-// oauth# credirect-url
-auth add <auth1> oauth <cert-url> <client-id> '' <redirect-url> [scopes] [token-type]
-
 // mtls
 auth add <auth1> mtls <key-pem> <cert-pem> [trust-pem]
 
@@ -178,12 +173,24 @@ auth add <auth1> token <key> <token> <header/query>
 // cookie
 auth add <auth1> cookie <url> [headers] [manual/wait-sec]
 
+// oauth# client-credentials
+auth add <auth1> oauth secret <cert-url> <client-id> <client-secret>
+// oauth# redirect-url
+auth add <auth1> oauth authcode <cert-url> <client-id> <redirect-url> [scopes] [token-type]
+// oauth# device code
+auth add <auth1> oauth device <cert-url> <client-id> [scopes] [token-type]
+// oauth# mtls
+auth add <auth1> oauth mtls <cert-url> <client-id> <key> <cert> <trust>
+
 // oidc# client-credentials
-auth add <auth1> oidc <issuer-url> <client-id> <client-secret> '' '' [token-type]
+auth add <auth1> oidc secret <issuer-url> <client-id> <client-secret>
 // oidc# redirect-url
-auth add <auth1> oidc <issuer-url> <client-id> '' <redirect-url> [scopes] [token-type]
+auth add <auth1> oidc authcode <issuer-url> <client-id> <redirect-url> [scopes] [token-type]
 // oidc# device code
-auth add <auth1> oidc <issuer-url> <client-id> '' '' [scopes] [token-type]
+auth add <auth1> oidc device <issuer-url> <client-id> [scopes] [token-type]
+// oidc# mtls
+auth add <auth1> oidc mtls <issuer-url> <client-id> <key> <cert> <trust>
+
 ```
 
 #### Schema
